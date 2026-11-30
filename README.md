@@ -1,6 +1,6 @@
 # Housni Mail
 
-[![tests](https://github.com/jbridi69-ux/housni-mail/actions/workflows/tests.yml/badge.svg)](https://github.com/jbridi69-ux/housni-mail/actions/workflows/tests.yml)
+[![tests](https://github.com/Delta-Traveler001/housni-mail/actions/workflows/tests.yml/badge.svg)](https://github.com/Delta-Traveler001/housni-mail/actions/workflows/tests.yml)
 
 Housni Mail is a local, single-user Gmail email tracker. It sends tracked messages through Gmail and records the recipient, subject, send time, and requests for an opaque open-tracking pixel. It does not read your mailbox or import old sent mail.
 
