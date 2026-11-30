@@ -13,7 +13,7 @@ This project is open source so that anyone can run their own copy. Nothing in th
 Two things you must change after cloning:
 
 1. Copy `wrangler.jsonc.example` to `wrangler.jsonc`, then fill in your own Cloudflare account ID and D1 database ID. The real `wrangler.jsonc` is deliberately not published.
-2. Point the extension at your own Worker. The address committed here belongs to the original author's instance: it holds no secrets and grants no access to anything, but the extension will not work for you until it is yours. Change it in `extension/manifest.json` (`host_permissions`) and `extension/background.js` (`base`). `scripts/security-live-check.mjs` and `tests/extension.test.mjs` reference it too.
+2. Point the extension at your own Worker. Both `extension/manifest.json` (`host_permissions`) and `extension/background.js` (`base`) ship with the placeholder `https://your-worker.your-subdomain.workers.dev`; replace it in both with the URL Cloudflare printed when you deployed. The two must match, and a test checks that they do. To check a running deployment, pass its address to the live check: `node scripts/security-live-check.mjs https://your-worker.workers.dev`.
 
 Then follow **Free personal Cloudflare deployment** below. Expect to spend most of the time in Google Cloud rather than in this code: the Gmail send scope is classified as sensitive, so read the OAuth notes carefully.
 

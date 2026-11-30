@@ -1,5 +1,11 @@
 // Safe live checks: no cookies, credentials, email sends, or same-origin writes.
-const origin = 'https://clairmail.clairmail-tracker.workers.dev';
+// The origin is supplied by the caller so this repository names no particular
+// deployment: node scripts/security-live-check.mjs https://your-worker.workers.dev
+const origin = (process.argv[2] || process.env.HOUSNIMAIL_ORIGIN || '').replace(/\/$/, '');
+if (!origin) {
+  console.error('Usage: node scripts/security-live-check.mjs <https://your-worker-origin>');
+  process.exit(2);
+}
 const results = [];
 async function get(path) {
   return fetch(`${origin}${path}`, { redirect: 'manual', signal: AbortSignal.timeout(15000) });

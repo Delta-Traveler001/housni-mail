@@ -1,4 +1,4 @@
-const base = 'https://clairmail.clairmail-tracker.workers.dev';
+const base = 'https://your-worker.your-subdomain.workers.dev';
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (!sender.url?.startsWith('https://mail.google.com/') || !['prepare', 'confirm'].includes(message?.action)) return false;

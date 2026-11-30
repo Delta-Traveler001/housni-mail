@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "clairmail",
+  "name": "housnimail",
   "account_id": "YOUR_CLOUDFLARE_ACCOUNT_ID",
   "vars": {
     "GOOGLE_CLIENT_ID": "YOUR_GOOGLE_OAUTH_CLIENT_ID.apps.googleusercontent.com",
@@ -22,7 +22,7 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "clairmail",
+      "database_name": "housnimail",
       "database_id": "YOUR_D1_DATABASE_ID",
       "migrations_dir": "cloudflare/migrations"
     }

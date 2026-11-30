@@ -15,3 +15,6 @@ wrangler.jsonc
 
 # Local backups kept while editing; not part of the project.
 *.bak
+
+# Personal Windows desktop launcher; it names the owner own Worker URL.
+launch-housnimail.vbs

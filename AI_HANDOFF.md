@@ -10,7 +10,7 @@ The app source is in:
 
 Open that **folder** in VS Code or give its path to an AI that can read files on this PC. The parent folder also contains `AGENTS.md` (read it first), a checkout of REA in `rea/`, and skill/reference material. Files under the parent's `sources/` are synced, read-only reference material; do not edit, rename, move, or delete them.
 
-The live personal app is [Housni Mail](https://clairmail.clairmail-tracker.workers.dev/). The owner uses Gmail in Chrome with the unpacked extension from `courrier-studio/extension/`; the dashboard shows tracked sends and approximate opens. This is a personal project, not a public product. The user prefers plain English, one step at a time, and no repeated progress messages when nothing has changed. They do not want billing or paid services started without discussing the costs.
+The live personal app is [Housni Mail](https://your-worker.your-subdomain.workers.dev/). The owner uses Gmail in Chrome with the unpacked extension from `courrier-studio/extension/`; the dashboard shows tracked sends and approximate opens. This is a personal project, not a public product. The user prefers plain English, one step at a time, and no repeated progress messages when nothing has changed. They do not want billing or paid services started without discussing the costs.
 
 ## What was built
 
@@ -106,12 +106,12 @@ Never paste OAuth client secrets, Cloudflare tokens, Gmail refresh tokens, encry
 
 - The owner asked for the old name to appear nowhere. Everything visible is now **Housni Mail** (two words): dashboard title and wordmark, web app manifest, `api/config`'s `app` field, all French copy, alert emails, the extension (`Housni Mail for Gmail`, version `0.1.3`), the docs, and the desktop shortcut (`Housni Mail.lnk`, launching `launch-housnimail.vbs` with `housnimail.ico`). Internal identifiers use the single word `housnimail` because they cannot contain spaces: cookies `__Host-housnimail_session` / `_sender` / `_oauth`, rate-limit keys, and MIME boundaries. Deployed version `0f55eb45-499f-431a-bdb6-f03f28f791fb`; tests 26/26.
 - **Renaming the cookies signed everyone out once.** Existing sessions used the old cookie names and no longer match, so the owner had to connect Gmail again on desktop and phone. This is expected, not a fault.
-- **The live address deliberately still contains the old name** and was excluded from the rename: `https://clairmail.clairmail-tracker.workers.dev`. Do not "finish the job" by renaming it casually. Three separate things depend on it:
+- **The live address deliberately still contains the old name** and was excluded from the rename: `https://your-worker.your-subdomain.workers.dev`. Do not "finish the job" by renaming it casually. Three separate things depend on it:
   1. Every tracking pixel and rewritten link in every **already-sent** email points at this host. Change it and all past tracking stops resolving.
   2. It is the registered Google OAuth redirect origin. A new host means sign-in fails until the owner adds the new callback URL in Google Cloud Console themselves.
   3. The extension's `host_permissions`, its `content.js` host check, and the Worker's `EXTENSION_ORIGIN` are pinned to it.
-- Renaming the Worker in `wrangler.jsonc` would only produce `housnimail.clairmail-tracker.workers.dev`. The `clairmail-tracker` half is the **account-level workers.dev subdomain**, not a per-Worker setting, so the old name cannot be removed from the URL by changing this repo at all. Removing it entirely requires the owner to change the workers.dev subdomain in the Cloudflare dashboard, or to attach a custom domain — **the latter costs money and must be discussed with the owner first.**
-- `wrangler.jsonc` keeps `"name": "clairmail"` and `"database_name": "clairmail"` for the same reason. The D1 database name is an identifier of the live data store; renaming it is a data migration, not a cosmetic change.
+- Renaming the Worker in `wrangler.jsonc` changes only the first label of the address. The second label is the **account-level workers.dev subdomain**, not a per-Worker setting, so the old name cannot be removed from the URL by changing this repo at all. Removing it entirely requires the owner to change the workers.dev subdomain in the Cloudflare dashboard, or to attach a custom domain — **the latter costs money and must be discussed with the owner first.**
+- The owner’s own `wrangler.jsonc` keeps its original Worker and D1 names for the same reason (the published example uses neutral ones). The D1 database name is an identifier of the live data store; renaming it is a data migration, not a cosmetic change.
 - Pre-rename copies of every changed file are in the session scratchpad, and older `.bak` files in the repo still contain the previous name.
 
 ## Click-tracking on/off switch — 26 October 2026

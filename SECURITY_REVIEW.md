@@ -4,7 +4,7 @@
 
 Reviewed the deployed Cloudflare application, its Worker and dashboard source, database migrations, local server, deployment configuration, dependency lockfile and tests using the `security-review` and `ecc-guide` skills. The older AUDIT.md describes earlier development stages; this report supersedes its Cloudflare configuration and security status.
 
-No critical vulnerability or public credential exposure was confirmed in the checks performed. Several defense and session-management gaps were found, fixed, and deployed to `https://clairmail.clairmail-tracker.workers.dev/` as Worker version `6f7ff426-701b-4108-bf84-9d3533557220`. The user's Chrome session remains connected to Gmail.
+No critical vulnerability or public credential exposure was confirmed in the checks performed. Several defense and session-management gaps were found, fixed, and deployed to `https://your-worker.your-subdomain.workers.dev/` as Worker version `6f7ff426-701b-4108-bf84-9d3533557220`. The user's Chrome session remains connected to Gmail.
 
 ## Findings and corrections
 
