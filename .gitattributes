@@ -1,0 +1,8 @@
+# Normalise line endings so contributors on other platforms do not see
+# whole files as changed. Windows checkouts still get CRLF locally.
+* text=auto eol=lf
+
+# Binary files must never be converted.
+*.png binary
+*.jpg binary
+*.ico binary
