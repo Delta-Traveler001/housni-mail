@@ -381,8 +381,13 @@ async function sendAlert(env, emailId, subject, body) {
   try {
     const owner = (env.ALLOWED_GMAIL_ADDRESS || '').trim();
     if (!owner) return;
-    const email = await env.DB.prepare('SELECT sender_account_id FROM tracked_emails WHERE id = ?').bind(emailId).first();
-    const account = await env.DB.prepare('SELECT account_id, owner_hash, email, credential_ciphertext, credential_iv, created_at FROM gmail_accounts WHERE account_id = ?').bind(email?.sender_account_id || '').first();
+    const email = await env.DB.prepare('SELECT sender_account_id, owner_hash FROM tracked_emails WHERE id = ?').bind(emailId).first();
+    const columns = 'account_id, owner_hash, email, credential_ciphertext, credential_iv, created_at';
+    // Emails registered by the Gmail extension record a sender address but no
+    // account id. The alert goes to the owner, so any of their own connected
+    // accounts can send it; scoping by owner_hash never borrows another's.
+    const account = await env.DB.prepare(`SELECT ${columns} FROM gmail_accounts WHERE account_id = ?`).bind(email?.sender_account_id || '').first()
+      || await env.DB.prepare(`SELECT ${columns} FROM gmail_accounts WHERE owner_hash = ? ORDER BY created_at LIMIT 1`).bind(email?.owner_hash || '').first();
     if (!account) return;
     const { accessToken } = await freshAccessToken(account, env);
     const raw = buildAlertMime({ to: owner, subject, body, boundary: `housnimail_${randomHex(12)}` });
@@ -417,8 +422,12 @@ async function handleClick(env, token, ctx) {
         env.DB.prepare('INSERT INTO click_events(link_id, occurred_at) VALUES(?, ?)').bind(link.id, now),
         env.DB.prepare('UPDATE tracked_links SET clicks = clicks + 1, last_clicked_at = ? WHERE id = ?').bind(now, link.id)
       ]);
-      // Every click is worth hearing about: unlike an open, it is a deliberate act.
-      ctx?.waitUntil(sendAlert(env, link.emailId, `Clic : ${link.subject}`, `${link.recipient} a cliqué sur ${link.targetUrl}\n\ndans « ${link.subject} ».\n\nUn clic vient du navigateur du lecteur, il n’est pas relayé par un proxy d’images.`));
+      // Alert on the first click of each link only. Every click is still counted,
+      // but anyone holding a link must not be able to make the owner's Gmail send
+      // one alert per request and exhaust its daily sending quota.
+      if (await claimAlert(env, link.emailId, `click-${link.id}`)) {
+        ctx?.waitUntil(sendAlert(env, link.emailId, `Clic : ${link.subject}`, `${link.recipient} a cliqué sur ${link.targetUrl}\n\ndans « ${link.subject} ».\n\nUn clic vient du navigateur du lecteur, il n’est pas relayé par un proxy d’images.`));
+      }
       return new Response(null, { status: 302, headers: { Location: link.targetUrl, 'Cache-Control': 'no-store' } });
     }
   } catch {
@@ -544,8 +553,10 @@ export default {
       }
       const click = request.method === 'GET' && url.pathname.match(/^\/c\/([a-f0-9]{64})$/i);
       if (click) {
-        // Share the pixel budget so public tracking work stays bounded overall.
-        if (!await rateAllowed(env.PIXEL_RATE_LIMITER, 'housnimail-clicks')) return secured(new Response('Trop de requêtes.', { status: 429, headers: { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'no-store', 'Retry-After': '60' } }));
+        // Keyed per reader, like the API: one client flooding a link must not use up
+        // the shared budget and leave every genuine reader on an error page.
+        const clicker = await sha256(request.headers.get('CF-Connecting-IP') || 'unknown');
+        if (!await rateAllowed(env.PIXEL_RATE_LIMITER, `housnimail-clicks:${clicker}`)) return secured(new Response('Trop de requêtes.', { status: 429, headers: { 'Content-Type': 'text/plain; charset=UTF-8', 'Cache-Control': 'no-store', 'Retry-After': '60' } }));
         return secured(await handleClick(env, click[1], ctx));
       }
 

@@ -412,3 +412,61 @@ test('CSV export neutralizes formulas while retaining quotes and ordinary text',
   assert.equal(escapeCsv('person@example.com'), '"person@example.com"');
   assert.equal(escapeCsv(3), '"3"');
 });
+
+async function sendWithLink(t, idempotencyKey) {
+  const { env, addSession } = setup(t);
+  const sent = [];
+  await mockGoogle(t, ownerEmail, options => sent.push(options));
+  assert.equal((await connect(env)).status, 303);
+  addSession();
+  const response = await worker.fetch(new Request(`${origin}/api/send`, {
+    method: 'POST', headers: { Cookie: sessionCookie, Origin: origin, 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify({ to: 'reader@example.com', subject: 'Lien', body: 'Voici https://example.com/offre', trackClicks: true })
+  }), env);
+  assert.equal(response.status, 201);
+  const mime = Buffer.from(JSON.parse(sent[0].body).raw, 'base64url').toString('utf8');
+  const html = Buffer.from(mime.split('Content-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n')[1].split(/\r\n--/)[0], 'base64').toString('utf8');
+  return { env, sent, clickToken: html.match(/\/c\/([a-f0-9]{64})/)[1] };
+}
+
+test('repeated clicks on one link send a single alert, so a reader cannot exhaust the owner Gmail quota', async t => {
+  const { env, sent, clickToken } = await sendWithLink(t, '00000000-0000-4000-8000-0000000000ee');
+  const waits = [];
+  const ctx = { waitUntil: promise => waits.push(promise) };
+  for (let index = 0; index < 25; index += 1) {
+    const click = await worker.fetch(new Request(`${origin}/c/${clickToken}`), env, ctx);
+    assert.equal(click.status, 302, 'every click still reaches the destination');
+  }
+  await Promise.all(waits);
+  assert.equal(sent.length, 2, 'one delivery plus one click alert, not one alert per click');
+  const history = await worker.fetch(new Request(`${origin}/api/emails`, { headers: { Cookie: sessionCookie } }), env);
+  assert.equal(JSON.parse(await history.text()).emails[0].clicks, 25, 'every click is still counted');
+});
+
+test('click rate limiting is per reader, so one client flooding a link cannot block other readers', async t => {
+  const { env, clickToken } = await sendWithLink(t, '00000000-0000-4000-8000-0000000000ef');
+  const flooder = hash('203.0.113.9');
+  env.PIXEL_RATE_LIMITER = { limit: async ({ key }) => ({ success: !key.includes(flooder) }) };
+  const blocked = await worker.fetch(new Request(`${origin}/c/${clickToken}`, { headers: { 'CF-Connecting-IP': '203.0.113.9' } }), env);
+  assert.equal(blocked.status, 429, 'the flooding client is limited');
+  const reader = await worker.fetch(new Request(`${origin}/c/${clickToken}`, { headers: { 'CF-Connecting-IP': '198.51.100.20' } }), env);
+  assert.equal(reader.status, 302, 'a different reader still reaches the destination');
+});
+
+test('alerts also fire for emails registered by the Gmail extension', async t => {
+  const { env, addSession } = setup(t);
+  const sent = [];
+  await mockGoogle(t, ownerEmail, options => sent.push(options));
+  assert.equal((await connect(env)).status, 303);
+  addSession();
+  const headers = { Cookie: sessionCookie, Origin: env.EXTENSION_ORIGIN, 'Content-Type': 'application/json' };
+  const prepared = await worker.fetch(new Request(`${origin}/api/extension/prepare`, { method: 'POST', headers, body: JSON.stringify({ recipient: 'reader@example.com', subject: 'Depuis Gmail', senderEmail: ownerEmail, idempotencyKey: '00000000-0000-4000-8000-0000000000f1' }) }), env);
+  assert.equal(prepared.status, 201);
+  const { id, pixelUrl } = await prepared.json();
+  await worker.fetch(new Request(`${origin}/api/extension/confirm`, { method: 'POST', headers, body: JSON.stringify({ id }) }), env);
+  assert.equal(sent.length, 0, 'the extension path sends nothing through the API itself');
+  const waits = [];
+  await worker.fetch(new Request(pixelUrl), env, { waitUntil: promise => waits.push(promise) });
+  await Promise.all(waits);
+  assert.equal(sent.length, 1, 'the first open of an extension-sent email alerts the owner');
+});
