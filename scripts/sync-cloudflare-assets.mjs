@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const output = path.join(root, 'cloudflare', 'public');
-await copyFile(path.join(root, 'csv.mjs'), path.join(output, 'csv.mjs'));
+await copyFile(path.join(root, 'legacy', 'csv.mjs'), path.join(output, 'csv.mjs'));
 for (const file of ['index.html', 'app.js', 'styles.css', 'favicon.svg']) {
   await access(path.join(output, file));
 }

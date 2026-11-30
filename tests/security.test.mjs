@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'node:crypto';
 import worker from '../cloudflare/worker.mjs';
-import { escapeCsv } from '../csv.mjs';
+import { escapeCsv } from '../legacy/csv.mjs';
 
 const origin = 'https://housnimail.example.workers.dev';
 const ownerEmail = 'owner@example.com';

@@ -7,8 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node server.mjs",
-    "open": "node launcher.mjs",
+    "start": "node legacy/server.mjs",
+    "open": "node legacy/launcher.mjs",
     "cloudflare:assets": "node scripts/sync-cloudflare-assets.mjs",
     "cloudflare:deploy": "npm run cloudflare:assets && npx wrangler deploy",
     "test": "node --test"

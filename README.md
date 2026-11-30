@@ -36,6 +36,8 @@ This Gmail integration still needs a real browser send/open acceptance test afte
 
 ## Run locally
 
+This is the original single-machine version, now kept in `legacy/`. The live app is the Cloudflare Worker described in the next section; use this only if you want a local-only copy.
+
 1. Install Node.js 24 or newer.
 2. Copy `.env.example` to `.env`.
 3. In a Google Cloud project, enable Gmail API and create an OAuth client for a local web app. Add `http://localhost:3000/auth/google/callback` as an authorized redirect URI. Enter that client's ID and secret in `.env`.
@@ -62,7 +64,7 @@ Google OAuth Testing mode can make refresh tokens expire after seven days. That 
 
 ## Data and privacy
 
-- The server binds to `127.0.0.1` only. SQLite stores recipients, subjects, send times, open counts, and opaque token hashes in `data/housnimail.sqlite`.
+- The server binds to `127.0.0.1` only. SQLite stores recipients, subjects, send times, open counts, and opaque token hashes in `legacy/data/housnimail.sqlite`.
 - OAuth access tokens remain in server memory and are not saved to the database. Gmail may need to be reconnected after the short-lived access token expires or the server restarts.
 - The raw tracking token is included in each email's image URL, but only its SHA-256 hash is stored locally. Pixel requests do not need recipient details in the URL.
 - Use **Effacer mon historique** to remove stored tracking records and counts. Disconnecting Gmail clears the active in-memory authorization session; it does not delete history.
