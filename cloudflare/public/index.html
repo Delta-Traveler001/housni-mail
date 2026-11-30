@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f7f8" />
+    <meta name="description" content="Suivez les emails envoyés avec Housni Mail et consultez les chargements de leur pixel de suivi." />
+    <title>Housni Mail — suivi des emails</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- iOS ignores the manifest icons on the home screen and uses this one. -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Housni Mail" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/" aria-label="Housni Mail, accueil"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4z"/><path d="m4.5 7 7.5 6 7.5-6"/><path d="m4.5 17 5-4"/><path d="m19.5 17-5-4"/></svg></span><span>housni mail<span class="brand-dot">.</span></span></a>
+        <div class="workspace-switch"><span class="workspace-avatar">G</span><span class="workspace-copy"><strong>Compte expéditeur</strong><select id="accountSelect" aria-label="Choisir le compte Gmail expéditeur" disabled><option value="">Aucun compte connecté</option></select></span></div>
+        <nav class="nav-groups" aria-label="Navigation principale"><p class="nav-label">SUIVI</p><button class="nav-item active" type="button" data-page="home"><span class="nav-icon">◉</span><span>Emails suivis</span></button></nav>
+        <div class="sidebar-bottom"><div class="plan-card"><span class="plan-spark">i</span><div><strong>Une mesure transparente</strong><small>Un chargement du pixel n’est pas une preuve de lecture. Les transferts ne sont pas mesurables.</small></div></div><button class="profile-button" id="disconnectButton" type="button" hidden><span class="profile-avatar">G</span><span class="profile-copy"><strong>Compte Gmail</strong><small>Déconnecter</small></span><span class="chevron">↗</span></button></div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar"><button class="mobile-menu" id="mobileMenu" aria-label="Ouvrir le menu">☰</button><div class="breadcrumbs"><span>Housni Mail</span><span class="crumb-sep">/</span><strong>Emails suivis</strong></div><div class="top-actions"><label class="search-box"><span>⌕</span><input id="globalSearch" type="search" placeholder="Rechercher…" aria-label="Rechercher" /><kbd id="searchShortcut">Ctrl K</kbd></label><button class="button button-secondary" id="connectButton" type="button">Connecter Gmail</button></div></header>
+
+        <div class="content-wrap">
+          <section class="page-heading"><div><p class="eyebrow"><span class="eyebrow-mark"></span>ESPACE PERSONNEL</p><h1>Suivi de vos emails</h1><p class="page-subtitle">Rédigez et envoyez normalement dans Gmail avec l’extension Housni Mail. Consultez vos ouvertures ici.</p></div><div class="heading-actions"><button class="button button-secondary" id="openComposer" type="button" disabled><span aria-hidden="true">✉</span> Envoyer depuis Housni Mail</button><button class="button button-primary" id="composeButton" type="button" disabled><span aria-hidden="true">↗</span> Ouvrir Gmail</button></div></section>
+          <section class="setup-notice" id="setupNotice" role="status"><span class="setup-icon">i</span><p id="setupMessage">Vérification de la configuration…</p></section>
+
+          <section class="stats-grid" id="statsGrid" aria-label="Résumé du suivi">
+            <article class="stat-card"><div class="stat-top"><span>Emails suivis</span><span class="stat-icon violet">↗</span></div><strong class="stat-value" id="trackedCount">0</strong><div class="stat-foot"><span>Envoyés avec suivi</span></div><div class="sparkline spark-purple"><i></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Destinataires</span><span class="stat-icon blue">♙</span></div><strong class="stat-value" id="recipientCount">0</strong><div class="stat-foot"><span>Destinataires distincts</span></div><div class="sparkline spark-blue"><i></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Ouvertures détectées</span><span class="stat-icon green">◉</span></div><strong class="stat-value" id="openCount">0</strong><div class="stat-foot"><span>Chargements du pixel de suivi</span></div><div class="sparkline spark-green"><i></i></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Transferts</span><span class="stat-icon orange">↗</span></div><strong class="stat-value stat-value-small">Non mesurables</strong><div class="stat-foot"><span>Le suivi ne peut pas les confirmer</span></div><div class="sparkline spark-orange"><i></i></div></article>
+          </section>
+
+          <section class="panel forward-notice" aria-labelledby="forwardTitle"><div class="panel-heading"><div><h2 id="forwardTitle">Ce que le suivi peut vous dire</h2><p>Une mesure utile, avec ses limites clairement indiquées.</p></div><span class="attention-badge" aria-hidden="true">i</span></div><p>Une ouverture correspond au chargement de l’image de suivi. Les bloqueurs, les relais et le préchargement peuvent modifier le total : ce n’est pas une preuve de lecture. Housni Mail ne peut pas reconnaître ni compter les transferts.</p></section>
+
+          <section class="panel table-panel" id="tablePanel"><div class="panel-heading table-heading"><div><h2>Emails envoyés avec suivi</h2><p>Les messages déjà envoyés avant la connexion ne peuvent pas être suivis rétroactivement.</p></div><div class="table-actions"><label class="table-search"><span>⌕</span><input id="tableSearch" type="search" placeholder="Rechercher un email ou un destinataire" aria-label="Rechercher dans les emails suivis" /></label><button class="button button-secondary export-button" id="exportButton" type="button">↓ <span>Exporter</span></button></div></div>
+            <div class="tabs" id="tableTabs"><button class="tab active" type="button" data-filter="all">Tous</button><button class="tab" type="button" data-filter="opened">Ouverts</button><button class="tab" type="button" data-filter="unopened">Sans ouverture</button></div>
+            <div class="table-scroll"><table><thead><tr><th>DESTINATAIRE</th><th>OBJET</th><th>COMPTE EXPÉDITEUR</th><th>ENVOYÉ LE</th><th>OUVERTURES DÉTECTÉES</th><th>CLICS DÉTECTÉS</th><th>TRANSFERTS</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+            <div class="table-footer"><span id="rowCount">0 email affiché</span><button class="text-link" id="deleteDataButton" type="button">Effacer mon historique</button></div>
+          </section>
+          <footer class="app-footer"><span><i class="status-dot"></i> Espace privé</span><span>Le suivi est enregistré dans votre base Cloudflare. Les autorisations Gmail y sont chiffrées.</span><span>Aucune donnée de démonstration n’est affichée.</span></footer>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-backdrop" id="composeBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="composeTitle"><div class="modal-head"><div><span class="modal-icon">✉</span><span class="eyebrow">EMAIL SUIVI</span></div><button class="icon-button" id="closeCompose" type="button" aria-label="Fermer">×</button></div><h2 id="composeTitle">Envoyer un email suivi</h2><p class="modal-copy">Le message sera envoyé depuis <strong id="composeSender">le compte Gmail sélectionné</strong>. Un pixel discret comptera les chargements détectés.</p><form id="composeForm"><label>Destinataires<input id="recipientInput" type="text" maxlength="2550" autocomplete="email" placeholder="nom@exemple.fr, autre@exemple.fr" required /></label><label>Objet<input id="subjectInput" type="text" maxlength="200" placeholder="Objet du message" required /></label><label>Message<textarea id="bodyInput" rows="6" maxlength="20000" placeholder="Rédigez votre message…" required></textarea></label><label class="switch-row" for="trackClicksToggle"><span class="linkswitch"><input type="checkbox" id="trackClicksToggle" /><span class="linkswitch-track" aria-hidden="true"></span></span><span class="switch-copy"><strong>Suivre les clics sur les liens</strong><small>Désactivé : vos liens partent tels quels. Activé : chaque lien passe par Housni Mail, ce qui est visible au survol.</small></span></label><div class="forward-hint">Séparez les destinataires par une virgule : chacun reçoit sa propre copie avec son propre pixel, et son ouverture apparaît sur sa propre ligne. Le comptage des ouvertures reste indicatif. Les transferts ne peuvent pas être mesurés.</div><div class="modal-actions"><button class="button button-secondary" type="button" id="cancelCompose">Annuler</button><button class="button button-primary" type="submit" id="sendButton">Envoyer et suivre</button></div></form></section></div>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

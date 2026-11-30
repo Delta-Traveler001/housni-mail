@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+data/
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+coverage/
+*.log
+
+# Holds the real Cloudflare account and D1 database ids.
+# Copy wrangler.jsonc.example to wrangler.jsonc and fill in your own.
+wrangler.jsonc
+
+# Local backups kept while editing; not part of the project.
+*.bak

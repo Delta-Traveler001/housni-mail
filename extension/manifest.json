@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Housni Mail for Gmail",
+  "version": "0.1.3",
+  "description": "Add Housni Mail open tracking while composing in Gmail.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtXVc18DZDt/bSmMzIrpsEkEYLGNTmKGGYu7sNKmUAhuraRwxl4TUzxlIzpyGqhWAVqSV/xMTaFx89QTnOONGM90xvmCJ/MImF2JrvOedy8WMRJEdJEl5wwx5cea5dZFTdZO9zaulhCxASVx2PYHrSUwh4L4v/4jd9ALfeesxD9tbue+UzKdEXGHcQOxloaMv+jcwJ/1ac3tF1tFFScl5PqF0Dh9NoH6ULorivslCBQzApuDmo9GNe4qorqzNVKZ1vmW/fbnXdrB7IrFdVhOJfWYA3/7EEewWx31tvy5Q85I8y79hEeTU2ailNXpWHR4XfGD82O42ruaCaUr3AENfswIDAQAB",
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Ouvrir le tableau de bord Housni Mail" },
+  "host_permissions": ["https://clairmail.clairmail-tracker.workers.dev/*"],
+  "content_scripts": [{ "matches": ["https://mail.google.com/*"], "js": ["content.js"], "css": ["content.css"], "run_at": "document_idle" }]
+}

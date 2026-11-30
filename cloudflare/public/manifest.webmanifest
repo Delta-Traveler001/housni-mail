@@ -1,0 +1,17 @@
+{
+  "name": "Housni Mail — suivi des emails",
+  "short_name": "Housni Mail",
+  "description": "Suivez les emails envoyés avec Housni Mail et consultez les chargements de leur pixel de suivi.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7f8",
+  "theme_color": "#f5f7f8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

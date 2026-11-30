@@ -1,0 +1,5 @@
+.housnimail-button { background:#1b6fcb; color:#fff; border:0; border-radius:5px; padding:7px 11px; margin:0 8px; font:600 13px Arial,sans-serif; cursor:pointer; vertical-align:middle; }
+.housnimail-button:hover { background:#145ba9; }
+.housnimail-button:disabled { opacity:.65; cursor:default; }
+.housnimail-button.housnimail-ready { background:#176c4c; }
+.housnimail-status { display:inline-block; color:#374151; font:12px Arial,sans-serif; max-width:240px; vertical-align:middle; }

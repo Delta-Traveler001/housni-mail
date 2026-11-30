@@ -1,0 +1,22 @@
+{
+  "name": "housnimail-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "open": "node launcher.mjs",
+    "cloudflare:assets": "node scripts/sync-cloudflare-assets.mjs",
+    "cloudflare:deploy": "npm run cloudflare:assets && npx wrangler deploy",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.152.0"
+  },
+  "overrides": {
+    "undici": "7.30.1"
+  }
+}
